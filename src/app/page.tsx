@@ -29,24 +29,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-black text-white relative overflow-hidden">
-      {/* Cursor Trail Effect */}
-      <motion.div
-        className="fixed w-4 h-4 bg-white/20 rounded-full pointer-events-none z-50"
-        style={{
-          left: mousePosition.x - 8,
-          top: mousePosition.y - 8,
-        }}
-        animate={{
-          scale: isHovering ? [1, 1.5, 1] : 1,
-          opacity: isHovering ? [0.2, 0.6, 0.2] : 0.2,
-        }}
-        transition={{
-          duration: 2,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
-
       {/* Magnetic Grid Background */}
       <div className="absolute inset-0">
         {Array.from({ length: 150 }).map((_, i) => {
@@ -67,26 +49,39 @@ export default function Home() {
           let pullX = 0;
           let pullY = 0;
           let scale = 0.4; // Base scale
-          let opacity = 0.22; // Base opacity - always visible
+          let opacity = 0.35; // Base opacity - always visible
           let rotation = 0; // Add rotation effect
+          let colorTint = 0; // Blue color intensity on hover
+          
+          // Calculate opacity based on distance
+          if (distance < 300) {
+            // Stars within 300px: opacity from 0.35 to 0.55
+            const proximity = (300 - distance) / 300; // 0 to 1
+            opacity = 0.35 + (proximity * 0.2); // 0.35 to 0.55
+          } else {
+            // Stars beyond 300px: always 0.35
+            opacity = 0.35;
+          }
+          
           
           if (isNearby) {
             // Calculate pull direction toward cursor
-            const pullStrength = Math.max(0, (300 - distance) / 300);
-            const pullAmount = pullStrength * 20; // Increased from 8px to 20px max pull
+            const proximity = (300 - distance) / 300; // 0 to 1
+            const pullAmount = proximity * 20; // Increased from 8px to 20px max pull
             
             pullX = (mousePosition.x - x) * (pullAmount / distance);
             pullY = (mousePosition.y - y) * (pullAmount / distance);
             
+            // Keep color white - no blue tint
+            colorTint = 0;
+            
             // Enhanced scale effect with more dramatic changes
             if (isVeryClose) {
-              scale = 0.4 + (pullStrength * 1.2); // Scale from 0.4 to 1.6 for very close stars
-              opacity = 0.22 + (pullStrength * 0.7); // Brighten up to 0.92 opacity
-              rotation = pullStrength * 360; // Full rotation effect
+              scale = 0.4 + (proximity * 1.2); // Scale from 0.4 to 1.6 for very close stars
+              rotation = proximity * 360; // Full rotation effect
             } else {
-              scale = 0.4 + (pullStrength * 0.6); // Scale from 0.4 to 1.0 for nearby stars
-              opacity = 0.22 + (pullStrength * 0.4); // More brightness increase
-              rotation = pullStrength * 180; // Half rotation for farther stars
+              scale = 0.4 + (proximity * 0.6); // Scale from 0.4 to 1.0 for nearby stars
+              rotation = proximity * 180; // Half rotation for farther stars
             }
           }
 
@@ -98,12 +93,14 @@ export default function Home() {
                 left: x,
                 top: y,
                 transform: "translate(-50%, -50%)",
+                opacity: opacity,
+                visibility: 'visible',
+                display: 'block',
               }}
               animate={{
                 x: pullX,
                 y: pullY,
                 scale: scale,
-                opacity: opacity,
                 rotate: rotation,
               }}
               transition={{
@@ -125,10 +122,24 @@ export default function Home() {
                     ease: "easeInOut",
                   }}
                 >
-                  <Sparkles className="w-full h-full text-yellow-300 fill-yellow-300" />
+                  <Sparkles 
+                    className="w-full h-full" 
+                    style={{ 
+                      color: colorTint > 0 ? `rgba(200, 220, 255, ${colorTint})` : 'white',
+                      fill: colorTint > 0 ? `rgba(200, 220, 255, ${colorTint})` : 'white',
+                      opacity: 1
+                    }} 
+                  />
                 </motion.div>
               ) : (
-                <Star className="w-full h-full text-white fill-white" />
+              <Star 
+                className="w-full h-full" 
+                style={{ 
+                  color: colorTint > 0 ? `rgba(200, 220, 255, ${colorTint})` : 'white',
+                  fill: colorTint > 0 ? `rgba(200, 220, 255, ${colorTint})` : 'white',
+                  opacity: 1
+                }} 
+              />
               )}
             </motion.div>
           );
